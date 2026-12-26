@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Falschgeld (Prototyp)</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0f0d0d;color:#f1e4cb;font:18px/1.5 system-ui,"Segoe UI",sans-serif}
+canvas{display:block;position:fixed;inset:0;width:100%;height:100%;outline:0}
+main{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto;background:#0f0d0d}
+main>div{max-width:560px;margin:auto}
+h1{font-size:44px;line-height:1.05;margin:0 0 12px;color:#ffe08a}
+p{margin:0 0 14px}
+button{font:600 20px system-ui,"Segoe UI",sans-serif;padding:14px 26px;border:0;border-radius:10px;background:#ffe08a;color:#2a1c10;cursor:pointer}
+button:focus-visible{outline:3px solid #fff}
+progress{width:100%;height:14px;accent-color:#ffe08a}
+small,a{color:#c9b28f}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0"></canvas>
+<main id="start"><div>
+<h1>Falschgeld</h1>
+<p>Früher Prototyp für den Browser. Du brauchst einen Computer mit Tastatur und Maus, am besten mit Chrome, Edge oder Firefox.</p>
+<p>Beim ersten Start werden etwa <span id="mb">13</span> MB geladen. Dein Spielstand bleibt in diesem Browser auf diesem Computer, im privaten Fenster geht er verloren.</p>
+<p id="msg" role="status"></p>
+<p><progress id="bar" max="1" value="0" hidden></progress></p>
+<p><button id="go">Spiel laden</button></p>
+<small>Mit Esc bekommst du die Maus zurück, F11 schaltet auf Vollbild. Schein und Währung sind frei erfunden. <a href="LIZENZEN.txt">Lizenzen</a></small>
+</div></main>
+<script src="engine.js"></script>
+<script>
+{
+const V="9e68f5d59b", SIZES={"engine.wasm":32012415,"spiel.bin":3253972}, $=i=>document.getElementById(i);
+const say=t=>{$("msg").textContent=t};
+const code=location.hash.slice(1);
+const bytes=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
+const got={};
+async function load(name){
+  const r=await fetch(name+"?v="+V);
+  if(!r.ok) throw Error("Datei "+name+" fehlt ("+r.status+")");
+  const parts=[]; let n=0; const rd=r.body.getReader();
+  for(;;){const {done,value}=await rd.read(); if(done)break; parts.push(value); n+=value.length; got[name]=n;
+    $("bar").value=Object.values(got).reduce((a,b)=>a+b,0)/Object.values(SIZES).reduce((a,b)=>a+b,0)}
+  const out=new Uint8Array(n); let o=0; for(const p of parts){out.set(p,o);o+=p.length}
+  return out;
+}
+async function unlock(d){
+  let k; try{k=await crypto.subtle.importKey("raw",bytes(code),"AES-GCM",false,["decrypt"]);
+    return await crypto.subtle.decrypt({name:"AES-GCM",iv:d.slice(0,12)},k,d.slice(12))}
+  catch(e){throw Error("Der Link ist unvollständig oder falsch. Kopier ihn bitte noch einmal ganz, auch den Teil nach dem #-Zeichen.")}
+}
+async function go(){
+  $("go").hidden=true; $("bar").hidden=false; say("Lädt …");
+  try{
+    const miss=Engine.getMissingFeatures({threads:false});
+    if(miss.length) throw Error("Dein Browser kann das Spiel nicht anzeigen. Nimm bitte ein aktuelles Chrome, Edge oder Firefox. ("+miss.join(", ")+")");
+    const [w,g]=await Promise.all([load("engine.wasm"),load("spiel.bin")]);
+    const pck=await unlock(g);
+    say("Startet …");
+    const url=URL.createObjectURL(new Blob([w],{type:"application/wasm"}));
+    const real=window.fetch; // die Engine holt sich ihre Datei selbst, wir geben ihr die schon geladene
+    window.fetch=(u,...a)=>real(String(u).startsWith("engine.wasm")?url:u,...a);
+    const e=new Engine({canvas:$("canvas"),canvasResizePolicy:2,focusCanvas:true,executable:"engine",unloadAfterInit:true,args:[],
+      onExit:()=>{$("start").hidden=false;$("go").hidden=true;say("Das Spiel wurde beendet. Lade die Seite neu, um weiterzuspielen.")}});
+    await e.init("engine");
+    window.fetch=real;
+    await e.preloadFile(pck,"spiel.pck");
+    await e.start({args:["--main-pack","spiel.pck"]});
+    $("start").hidden=true; $("canvas").focus();
+  }catch(x){console.error(x);$("bar").hidden=true;$("go").hidden=false;$("go").textContent="Noch einmal versuchen";for(const k in got)delete got[k];say(x.message||String(x))}
+}
+$("go").onclick=()=>typeof Engine==="undefined"?location.reload():go();
+if(!code){$("go").hidden=true;say("In diesem Link fehlt der hintere Teil. Bitte lass dir den vollständigen Link noch einmal schicken.")}
+else if(!matchMedia("(any-pointer:fine)").matches)say("Auf Handy und Tablet lässt sich das Spiel nicht steuern. Öffne den Link am Computer.");
+addEventListener("contextmenu",e=>{if($("start").hidden)e.preventDefault()});
+}
+</script>
+</body>
+</html>
