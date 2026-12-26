@@ -76,7 +76,7 @@ async function go(){
 }
 $("go").onclick=()=>typeof Engine==="undefined"?location.reload():go();
 if(!code){$("go").hidden=true;say("In diesem Link fehlt der hintere Teil. Bitte lass dir den vollständigen Link noch einmal schicken.")}
-else if(!matchMedia("(any-pointer:fine)").matches)say("Auf Handy und Tablet lässt sich das Spiel nicht steuern. Öffne den Link am Computer.");
+else if(/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)&&!matchMedia("(any-pointer:fine)").matches)say("Auf Handy und Tablet lässt sich das Spiel nicht steuern. Öffne den Link am Computer.");
 addEventListener("contextmenu",e=>{if($("start").hidden)e.preventDefault()});
 }
 </script>
