@@ -30,12 +30,13 @@ small,a{color:#c9b28f}
 <p id="msg" role="status"></p>
 <p><progress id="bar" max="1" value="0" hidden></progress></p>
 <p><button id="go">Spiel laden</button></p>
-<small>Mit Esc bekommst du die Maus zurück, F11 schaltet auf Vollbild. Schein und Währung sind frei erfunden. <a href="LIZENZEN.txt">Lizenzen</a></small>
+<p><label><input type="checkbox" id="fs" checked> Im Vollbild spielen (empfohlen)</label></p>
+<small>Rennen: Strg im Vollbild von Chrome oder Edge, sonst R. Mit Esc bekommst du die Maus zurück, F11 schaltet das Vollbild ein und aus. Schein und Währung sind frei erfunden. <a href="LIZENZEN.txt">Lizenzen</a></small>
 </div></main>
 <script src="engine.js"></script>
 <script>
 {
-const V="12a63b0c5b", SIZES={"engine.wasm":32012415,"spiel.bin":17359832}, $=i=>document.getElementById(i);
+const V="27998299bb", SIZES={"engine.wasm":32012415,"spiel.bin":17452512}, $=i=>document.getElementById(i);
 const say=t=>{$("msg").textContent=t};
 const code=location.hash.slice(1);
 const bytes=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
@@ -74,12 +75,27 @@ async function go(){
     $("start").hidden=true; $("canvas").focus();
   }catch(x){console.error(x);$("bar").hidden=true;$("go").hidden=false;$("go").textContent="Noch einmal versuchen";for(const k in got)delete got[k];say(x.message||String(x))}
 }
-$("go").onclick=()=>typeof Engine==="undefined"?location.reload():go();
+$("go").onclick=()=>{if(typeof Engine==="undefined")return location.reload();if($("fs").checked)voll();go()};
 if(!code){$("go").hidden=true;say("In diesem Link fehlt der hintere Teil. Bitte lass dir den vollständigen Link noch einmal schicken.")}
 else if(/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)&&!matchMedia("(any-pointer:fine)").matches)say("Auf Handy und Tablet lässt sich das Spiel nicht steuern. Öffne den Link am Computer.");
 addEventListener("contextmenu",e=>{if($("start").hidden)e.preventDefault()});
-// Die Engine schluckt sonst jede Taste, auch F11 für das Vollbild des Browsers
-addEventListener("keydown",e=>{if(e.code==="F11")e.stopImmediatePropagation()},true);
+// Zum Rennen dient Strg. Strg+W schließt aber den Tab, abfangen lässt sich das nur im Vollbild, das die Seite selbst einschaltet (Chrome, Edge).
+// strgFrei sagt dem Spiel, ob Strg gerade sicher ist. Sonst rennt man dort mit R.
+let frei=false,strg=-1e9,halt=false; // halt: Strg ist gerade gedrückt, strg: wann zuletzt
+window.strgFrei=()=>frei&&!!document.fullscreenElement;
+async function voll(){
+  frei=false;
+  try{await document.documentElement.requestFullscreen({navigationUI:"hide"});
+    if(navigator.keyboard&&navigator.keyboard.lock){await navigator.keyboard.lock(["ControlLeft","ControlRight","KeyW","KeyA","KeyS","KeyD","KeyQ","KeyE","KeyR","KeyT","KeyN","KeyX","KeyC","Tab","Space","Escape","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"]);frei=true}}catch(e){}
+}
+addEventListener("keydown",e=>{
+  halt=e.ctrlKey||e.key==="Control";if(halt)strg=performance.now();
+  if(e.code==="F11"){e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;if(document.fullscreenElement)document.exitFullscreen();else voll()}
+},true);
+addEventListener("keyup",e=>{if(e.key==="Control")strg=performance.now();halt=e.ctrlKey&&e.key!=="Control"},true);
+for(const n of ["mousemove","mousedown"])addEventListener(n,e=>{halt=e.ctrlKey},true); // falls das Loslassen nie ankam
+// Notbremse im Fenster: Schließt jemand den Tab mit Strg+W, fragt der Browser erst nach
+addEventListener("beforeunload",e=>{if($("start").hidden&&(halt||performance.now()-strg<1500)){halt=false;strg=performance.now();e.preventDefault();e.returnValue="x"}});
 }
 </script>
 </body>
