@@ -26,7 +26,7 @@ small,a{color:#c9b28f}
 <main id="start"><div>
 <h1>Falschgeld</h1>
 <p>Früher Prototyp für den Browser. Du brauchst einen Computer mit Tastatur und Maus, am besten mit Chrome, Edge oder Firefox.</p>
-<p>Beim ersten Start werden etwa <span id="mb">27</span> MB geladen. Dein Spielstand bleibt in diesem Browser auf diesem Computer, im privaten Fenster geht er verloren.</p>
+<p>Beim ersten Start werden etwa <span id="mb">28</span> MB geladen. Dein Spielstand bleibt in diesem Browser auf diesem Computer, im privaten Fenster geht er verloren.</p>
 <p id="msg" role="status"></p>
 <p><progress id="bar" max="1" value="0" hidden></progress></p>
 <p><button id="go">Spiel laden</button></p>
@@ -35,7 +35,7 @@ small,a{color:#c9b28f}
 <script src="engine.js"></script>
 <script>
 {
-const V="6af41580c8", SIZES={"engine.wasm":32012415,"spiel.bin":17326832}, $=i=>document.getElementById(i);
+const V="12a63b0c5b", SIZES={"engine.wasm":32012415,"spiel.bin":17359832}, $=i=>document.getElementById(i);
 const say=t=>{$("msg").textContent=t};
 const code=location.hash.slice(1);
 const bytes=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
@@ -78,6 +78,8 @@ $("go").onclick=()=>typeof Engine==="undefined"?location.reload():go();
 if(!code){$("go").hidden=true;say("In diesem Link fehlt der hintere Teil. Bitte lass dir den vollständigen Link noch einmal schicken.")}
 else if(/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)&&!matchMedia("(any-pointer:fine)").matches)say("Auf Handy und Tablet lässt sich das Spiel nicht steuern. Öffne den Link am Computer.");
 addEventListener("contextmenu",e=>{if($("start").hidden)e.preventDefault()});
+// Die Engine schluckt sonst jede Taste, auch F11 für das Vollbild des Browsers
+addEventListener("keydown",e=>{if(e.code==="F11")e.stopImmediatePropagation()},true);
 }
 </script>
 </body>
