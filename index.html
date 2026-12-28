@@ -36,7 +36,7 @@ small,a{color:#c9b28f}
 <script src="engine.js"></script>
 <script>
 {
-const V="df3620711c", SIZES={"engine.wasm":32012415,"spiel.bin":19930392}, $=i=>document.getElementById(i);
+const V="25e4cf542a", SIZES={"engine.wasm":32012415,"spiel.bin":20307532}, $=i=>document.getElementById(i);
 const say=t=>{$("msg").textContent=t};
 const code=location.hash.slice(1);
 const bytes=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
@@ -56,7 +56,7 @@ async function unlock(d){
   catch(e){throw Error("Der Link ist unvollständig oder falsch. Kopier ihn bitte noch einmal ganz, auch den Teil nach dem #-Zeichen.")}
 }
 // Der Name steht verschlüsselt hier, zu sehen ist er nur mit dem vollständigen Link
-if(code)unlock(bytes("FELDa8xilJLiX7vuat56IXbMkSdSnlc7YQwVqJDHVs9Rn9TsqgEkle1ySSuLbbA")).then(b=>{const n=new TextDecoder().decode(b);$("name").textContent=n;document.title=n+" (Prototyp)"}).catch(()=>{});
+if(code)unlock(bytes("tQGTmTetDJhWs58cdl77_Zkmgc9gBpQeUEM2rdmAjd6OjPrssUoKNeKIAOiOb2M")).then(b=>{const n=new TextDecoder().decode(b);$("name").textContent=n;document.title=n+" (Prototyp)"}).catch(()=>{});
 async function go(){
   $("go").hidden=true; $("bar").hidden=false; say("Lädt …");
   try{
