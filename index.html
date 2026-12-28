@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<title>Falschgeld (Prototyp)</title>
+<title>Spiel-Prototyp</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#0f0d0d;color:#f1e4cb;font:18px/1.5 system-ui,"Segoe UI",sans-serif}
@@ -24,7 +24,7 @@ small,a{color:#c9b28f}
 <body>
 <canvas id="canvas" tabindex="0"></canvas>
 <main id="start"><div>
-<h1>Falschgeld</h1>
+<h1 id="name">Spiel-Prototyp</h1>
 <p>Früher Prototyp für den Browser. Du brauchst einen Computer mit Tastatur und Maus, am besten mit Chrome, Edge oder Firefox.</p>
 <p>Beim ersten Start werden etwa <span id="mb">30</span> MB geladen. Dein Spielstand bleibt in diesem Browser auf diesem Computer, im privaten Fenster geht er verloren.</p>
 <p id="msg" role="status"></p>
@@ -55,6 +55,8 @@ async function unlock(d){
     return await crypto.subtle.decrypt({name:"AES-GCM",iv:d.slice(0,12)},k,d.slice(12))}
   catch(e){throw Error("Der Link ist unvollständig oder falsch. Kopier ihn bitte noch einmal ganz, auch den Teil nach dem #-Zeichen.")}
 }
+// Der Name steht verschlüsselt hier, zu sehen ist er nur mit dem vollständigen Link
+if(code)unlock(bytes("pA-l-g0U_xdJK8ce9aFPtMqop2O6RkcG99W77bzmrZAfYiXD1o1xXlsPIIJEmsY")).then(b=>{const n=new TextDecoder().decode(b);$("name").textContent=n;document.title=n+" (Prototyp)"}).catch(()=>{});
 async function go(){
   $("go").hidden=true; $("bar").hidden=false; say("Lädt …");
   try{
